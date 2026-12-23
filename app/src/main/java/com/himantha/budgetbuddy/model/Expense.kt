@@ -33,13 +33,3 @@ data class Expense(
     val category: ExpenseCategory,
     val date: String
 )
-
-// Temporary mock data so we can preview and test the Home UI
-val sampleExpenses = listOf(
-    Expense(1, "Morning Coffee", 4.75, ExpenseCategory.FOOD, "Today, 8:30 AM"),
-    Expense(2, "Uber to Office", 18.50, ExpenseCategory.TRANSPORT, "Today, 9:15 AM"),
-    Expense(3, "Grocery Run", 64.20, ExpenseCategory.SHOPPING, "Yesterday"),
-    Expense(4, "Internet Bill", 49.99, ExpenseCategory.BILLS, "Dec 12"),
-    Expense(5, "Lunch with Friends", 27.40, ExpenseCategory.FOOD, "Dec 11"),
-    Expense(6, "Headphones", 89.00, ExpenseCategory.SHOPPING, "Dec 10")
-)

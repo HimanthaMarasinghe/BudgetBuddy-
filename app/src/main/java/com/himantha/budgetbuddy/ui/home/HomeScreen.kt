@@ -1,6 +1,5 @@
 package com.himantha.budgetbuddy.ui.home
 
-import android.graphics.Color.red
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -34,14 +33,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.himantha.budgetbuddy.model.Expense
-import com.himantha.budgetbuddy.model.sampleExpenses
-import com.himantha.budgetbuddy.ui.theme.BudgetBuddyTheme
 import com.himantha.budgetbuddy.ui.theme.EmeraldDark
 import com.himantha.budgetbuddy.ui.theme.EmeraldPrimary
 import com.himantha.budgetbuddy.ui.theme.ExpenseRed
@@ -309,16 +304,4 @@ private fun ExpenseItemCard(expense: Expense) {
 
 private fun formatCurrency(amount: Double): String {
     return String.format(Locale.US, "$%.2f", amount)
-}
-
-@Preview(showBackground = true, showSystemUi = true)
-@Composable
-private fun HomeScreenPreview() {
-    BudgetBuddyTheme {
-        HomeScreen(
-            expenses = sampleExpenses,
-            monthlyBudget = 1500.0,
-            onAddExpenseClick = {}
-        )
-    }
 }
