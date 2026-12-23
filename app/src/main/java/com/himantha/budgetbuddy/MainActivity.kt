@@ -24,15 +24,27 @@ class MainActivity : ComponentActivity() {
                 HomeScreen(
                     expenses = uiState.expenses,
                     monthlyBudget = uiState.monthlyBudget,
-                    onAddExpenseClick = { homeViewModel.openAddBottomSheet() }
+                    onAddExpenseClick = { homeViewModel.openAddBottomSheet() },
+                    onDeleteExpenseClick = { id -> homeViewModel.deleteExpense(id) },
+                    onEditExpenseClick = { expense -> homeViewModel.openEditBottomSheet(expense) }
                 )
 
                 if (uiState.isAddBottomSheetOpen) {
+                    val editingExpense = uiState.editingExpense
                     AddExpenseBottomSheet(
+                        initialExpense = editingExpense,
                         onDismiss = { homeViewModel.closeAddBottomSheet() },
                         onConfirm = {
                             title, amount, category ->
-                            homeViewModel.addExpense(title, amount, category)
+                            if (editingExpense != null) {
+                                homeViewModel.updateExpense(
+                                    editingExpense.id,
+                                    title,
+                                    amount,
+                                    category
+                                )
+                            } else
+                                homeViewModel.addExpense(title, amount, category)
                         }
                     )
                 }

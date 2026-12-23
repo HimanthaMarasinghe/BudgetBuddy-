@@ -42,6 +42,16 @@ import com.himantha.budgetbuddy.ui.theme.EmeraldPrimary
 import com.himantha.budgetbuddy.ui.theme.ExpenseRed
 import com.himantha.budgetbuddy.ui.theme.SurfaceWhite
 import com.himantha.budgetbuddy.ui.theme.TextSecondary
+import androidx.compose.animation.animateContentSize
+import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Edit
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import java.util.Locale
 
 @Composable
@@ -49,6 +59,8 @@ fun HomeScreen(
     expenses: List<Expense>,
     monthlyBudget: Double,
     onAddExpenseClick: () -> Unit,
+    onDeleteExpenseClick: (Int) -> Unit,
+    onEditExpenseClick: (Expense) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val totalSpent = expenses.sumOf { it.amount }
@@ -56,6 +68,7 @@ fun HomeScreen(
     val progress = if (monthlyBudget > 0) {
         (totalSpent / monthlyBudget).toFloat().coerceIn(0f, 1f)
     } else 0f
+    var expandedExpenseId by remember { mutableStateOf<Int?>(null) }
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -115,7 +128,22 @@ fun HomeScreen(
 
             // 4. Scrollable List of Expense Cards
             items(expenses, key = { it.id }) { expense ->
-                ExpenseItemCard(expense = expense)
+                ExpenseItemCard(
+                    expense = expense,
+                    isExpanded = expandedExpenseId == expense.id,
+                    onClick = {
+                        expandedExpenseId = if (expandedExpenseId == expense.id) null
+                        else expense.id
+                    },
+                    onEditClick = {
+                        expandedExpenseId = null
+                        onEditExpenseClick(expense)
+                    },
+                    onDeleteClick = {
+                        expandedExpenseId = null
+                        onDeleteExpenseClick(expense.id)
+                    }
+                )
             }
         }
     }
@@ -244,60 +272,130 @@ private fun MonthlySummaryCard(
 }
 
 @Composable
-private fun ExpenseItemCard(expense: Expense) {
+private fun ExpenseItemCard(
+    expense: Expense,
+    isExpanded: Boolean,
+    onClick: () -> Unit,
+    onEditClick: () -> Unit,
+    onDeleteClick: () -> Unit
+) {
     Card(
+        onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surface
+        ),
+        elevation = CardDefaults.cardElevation(
+            defaultElevation = if (isExpanded) 4.dp else 1.dp
+        )
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
+                .animateContentSize()
         ) {
-            // Category Icon Badge
-            Box(
+            Row(
                 modifier = Modifier
-                    .size(46.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(expense.category.color.copy(alpha = 0.14f)),
-                contentAlignment = Alignment.Center
+                    .fillMaxWidth()
+                    .padding(14.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(
-                    imageVector = expense.category.icon,
-                    contentDescription = expense.category.displayName,
-                    tint = expense.category.color,
-                    modifier = Modifier.size(24.dp)
-                )
-            }
+                // Category Icon Badge
+                Box(
+                    modifier = Modifier
+                        .size(46.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(expense.category.color.copy(alpha = 0.14f)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = expense.category.icon,
+                        contentDescription = expense.category.displayName,
+                        tint = expense.category.color,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
 
-            Spacer(modifier = Modifier.width(14.dp))
+                Spacer(modifier = Modifier.width(14.dp))
 
-            // Title & Subtitle
-            Column(modifier = Modifier.weight(1f)) {
+                // Title & Subtitle
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = expense.title,
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "${expense.category.displayName} • ${expense.date}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = TextSecondary
+                    )
+                }
+
+                // Amount
                 Text(
-                    text = expense.title,
+                    text = "-${formatCurrency(expense.amount)}",
                     style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                    text = "${expense.category.displayName} • ${expense.date}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TextSecondary
+                    fontWeight = FontWeight.Bold,
+                    color = ExpenseRed
                 )
             }
+            if (isExpanded) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(horizontal = 14.dp),
+                    color = MaterialTheme.colorScheme.background
+                )
 
-            // Amount
-            Text(
-                text = "-${formatCurrency(expense.amount)}",
-                style = MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                color = ExpenseRed
-            )
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    FilledTonalButton(
+                        onClick = onEditClick,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = EmeraldPrimary.copy(alpha =
+                                0.12f),
+                            contentColor = EmeraldPrimary
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Edit,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(text = "Edit", fontWeight =
+                            FontWeight.SemiBold)
+                    }
+
+                    FilledTonalButton(
+                        onClick = onDeleteClick,
+                        modifier = Modifier.weight(1f),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.filledTonalButtonColors(
+                            containerColor = ExpenseRed.copy(alpha =
+                                0.12f),
+                            contentColor = ExpenseRed
+                        )
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Delete,
+                            contentDescription = null,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(text = "Delete", fontWeight =
+                            FontWeight.SemiBold)
+                    }
+                }
+            }
         }
     }
 }

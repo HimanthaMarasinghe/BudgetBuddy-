@@ -16,7 +16,8 @@ import kotlinx.coroutines.launch
 data class HomeUiState(
     val expenses: List<Expense> = emptyList(),
     val monthlyBudget: Double = 1500.0,
-    val isAddBottomSheetOpen: Boolean = false
+    val isAddBottomSheetOpen: Boolean = false,
+    val editingExpense: Expense? = null
 )
 
 class HomeViewModel(application: Application) :
@@ -56,11 +57,43 @@ class HomeViewModel(application: Application) :
         }
     }
 
+    fun updateExpense(id: Int, title: String, amount: Double, category:
+    ExpenseCategory) {
+        viewModelScope.launch {
+            repository.updateExpense(id, title, amount, category)
+            _uiState.update {
+                it.copy(
+                    isAddBottomSheetOpen = false,
+                    editingExpense = null
+                )
+            }
+        }
+    }
+
     fun openAddBottomSheet() {
-        _uiState.update { it.copy(isAddBottomSheetOpen = true) }
+        _uiState.update {
+            it.copy(
+                isAddBottomSheetOpen = true,
+                editingExpense = null
+            )
+        }
+    }
+
+    fun openEditBottomSheet(expense: Expense) {
+        _uiState.update {
+            it.copy(
+                isAddBottomSheetOpen = true,
+                editingExpense = expense
+            )
+        }
     }
 
     fun closeAddBottomSheet() {
-        _uiState.update { it.copy(isAddBottomSheetOpen = false) }
+        _uiState.update {
+            it.copy(
+                isAddBottomSheetOpen = false,
+                editingExpense = null
+            )
+        }
     }
 }

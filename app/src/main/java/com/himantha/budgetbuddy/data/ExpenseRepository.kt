@@ -28,4 +28,13 @@ class ExpenseRepository(
     suspend fun deleteExpense(id: Int) {
         expenseDao.deleteExpenseById(id)
     }
+
+    suspend fun updateExpense(
+        id: Int,
+        title: String,
+        amount: Double,
+        category: ExpenseCategory
+    ) {
+        expenseDao.updateExpense(id, title, amount, category)
+    }
 }

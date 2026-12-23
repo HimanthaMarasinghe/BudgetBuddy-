@@ -32,6 +32,7 @@ import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetValue
 import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.ui.text.font.FontWeight
+import com.himantha.budgetbuddy.model.Expense
 import com.himantha.budgetbuddy.model.ExpenseCategory
 import com.himantha.budgetbuddy.ui.theme.EmeraldPrimary
 import com.himantha.budgetbuddy.ui.theme.SurfaceDark
@@ -42,12 +43,20 @@ import com.himantha.budgetbuddy.ui.theme.TextSecondary
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AddExpenseBottomSheet(
+    initialExpense: Expense? = null,
     onDismiss: () -> Unit,
     onConfirm: (title: String, amount: Double, category: ExpenseCategory) -> Unit
 ) {
-    var title by remember { mutableStateOf("") }
-    var amount by remember { mutableStateOf("") }
-    var selectedCategory by remember { mutableStateOf(ExpenseCategory.FOOD) }
+    val isEditing = initialExpense != null
+    var title by remember(initialExpense) {
+        mutableStateOf(initialExpense?.title ?: "")
+    }
+    var amount by remember(initialExpense) {
+        mutableStateOf(initialExpense?.amount?.toString() ?: "")
+    }
+    var selectedCategory by remember(initialExpense) {
+        mutableStateOf(initialExpense?.category ?: ExpenseCategory.FOOD)
+    }
     val sheetState = rememberBottomSheetState(
         initialValue = SheetValue.Hidden,
         enabledValues = setOf(SheetValue.Hidden, SheetValue.Expanded)
@@ -71,7 +80,7 @@ fun AddExpenseBottomSheet(
         ) {
             // Sheet Title
             Text(
-                text = "New Expense",
+                text = if (isEditing) "Edit Expense" else "New Expense",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
                 color = TextPrimaryDark
@@ -158,7 +167,7 @@ fun AddExpenseBottomSheet(
                 )
             ) {
                 Text(
-                    text = "Add Expense",
+                    text = if (isEditing) "Save Changes" else "Add Expense",
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold
                 )

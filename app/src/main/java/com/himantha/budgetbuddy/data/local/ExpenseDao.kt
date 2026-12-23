@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.himantha.budgetbuddy.model.ExpenseCategory
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -17,4 +18,7 @@ interface ExpenseDao {
 
     @Query("DELETE FROM expenses WHERE id = :id")
     suspend fun deleteExpenseById(id: Int)
+
+    @Query("UPDATE expenses SET title = :title, amount = :amount, category = :category WHERE id = :id")
+    suspend fun updateExpense(id: Int, title: String, amount: Double, category: ExpenseCategory)
 }
