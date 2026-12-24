@@ -53,11 +53,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import java.util.Locale
+import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material3.IconButton
 
 @Composable
 fun HomeScreen(
     expenses: List<Expense>,
     monthlyBudget: Double,
+    onMenuClick: () -> Unit,
     onAddExpenseClick: () -> Unit,
     onDeleteExpenseClick: (Int) -> Unit,
     onEditExpenseClick: (Expense) -> Unit,
@@ -101,7 +104,10 @@ fun HomeScreen(
         ) {
             // 1. Header
             item {
-                HomeHeader(monthLabel = "December 2026")
+                HomeHeader(
+                    monthLabel = "December 2026",
+                    onMenuClick = onMenuClick
+                )
             }
 
             // 2. Monthly Summary Card
@@ -150,38 +156,51 @@ fun HomeScreen(
 }
 
 @Composable
-private fun HomeHeader(monthLabel: String) {
+private fun HomeHeader(
+    monthLabel: String,
+    onMenuClick: () -> Unit
+) {
     Row(
         modifier = Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Column {
-            Text(
-                text = "Welcome back,",
-                style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
-            )
-            Text(
-                text = "BudgetBuddy",
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onBackground
-            )
-        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconButton(onClick = onMenuClick) {
+                Icon(
+                    imageVector = Icons.Rounded.Menu,
+                    contentDescription = "Open menu",
+                    tint = MaterialTheme.colorScheme.onBackground
+                )
+            }
+            Spacer(modifier = Modifier.width(4.dp))
+            Column {
+                Text(
+                    text = "Welcome back,",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary
+                )
+                Text(
+                    text = "BudgetBuddy",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onBackground
+                )
+            }
 
-        Surface(
-            color = MaterialTheme.colorScheme.surface,
-            shape = RoundedCornerShape(20.dp),
-            shadowElevation = 1.dp
-        ) {
-            Text(
-                text = monthLabel,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                style = MaterialTheme.typography.labelLarge,
-                color = EmeraldPrimary,
-                fontWeight = FontWeight.SemiBold
-            )
+            Surface(
+                color = MaterialTheme.colorScheme.surface,
+                shape = RoundedCornerShape(20.dp),
+                shadowElevation = 1.dp
+            ) {
+                Text(
+                    text = monthLabel,
+                    modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = EmeraldPrimary,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
         }
     }
 }

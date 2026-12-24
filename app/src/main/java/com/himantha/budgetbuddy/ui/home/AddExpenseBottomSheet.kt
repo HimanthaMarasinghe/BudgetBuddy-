@@ -34,11 +34,6 @@ import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.ui.text.font.FontWeight
 import com.himantha.budgetbuddy.model.Expense
 import com.himantha.budgetbuddy.model.ExpenseCategory
-import com.himantha.budgetbuddy.ui.theme.EmeraldPrimary
-import com.himantha.budgetbuddy.ui.theme.SurfaceDark
-import com.himantha.budgetbuddy.ui.theme.SurfaceWhite
-import com.himantha.budgetbuddy.ui.theme.TextPrimaryDark
-import com.himantha.budgetbuddy.ui.theme.TextSecondary
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -67,7 +62,7 @@ fun AddExpenseBottomSheet(
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = sheetState,
-        containerColor = SurfaceDark,
+        containerColor = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)
     ) {
         Column(
@@ -83,7 +78,7 @@ fun AddExpenseBottomSheet(
                 text = if (isEditing) "Edit Expense" else "New Expense",
                 style = MaterialTheme.typography.headlineSmall,
                 fontWeight = FontWeight.Bold,
-                color = TextPrimaryDark
+                color = MaterialTheme.colorScheme.onSurface
             )
 
             // Title Input
@@ -116,7 +111,7 @@ fun AddExpenseBottomSheet(
                 Text(
                     text = "Category",
                     style = MaterialTheme.typography.labelLarge,
-                    color = TextSecondary
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
 
                 FlowRow(
@@ -162,8 +157,8 @@ fun AddExpenseBottomSheet(
                     .height(52.dp),
                 shape = RoundedCornerShape(16.dp),
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = EmeraldPrimary,
-                    contentColor = SurfaceWhite
+                    containerColor = MaterialTheme.colorScheme.primary,
+                    contentColor = MaterialTheme.colorScheme.onPrimary,
                 )
             ) {
                 Text(
